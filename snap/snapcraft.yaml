@@ -1,0 +1,60 @@
+name: blackbird
+base: core24
+version: 'git-471ef97'
+title: Blackbird
+icon: snap/gui/blackbird.png
+summary: Find public accounts by username or email
+description: |
+  Blackbird is a command-line tool for searching supported sites for
+  public accounts associated with a username or email address. It uses
+  the WhatsMyName site catalog and can save results as CSV, JSON or PDF.
+
+  Reports, logs and the downloaded site catalog are stored in
+  ~/snap/blackbird/common.
+grade: devel
+confinement: strict
+website: https://p1ngul1n0.gitbook.io/blackbird/
+source-code:
+  - https://github.com/antoniaci/blackbird
+  - https://github.com/sidalit/blackbird-snap
+issues:
+  - https://github.com/antoniaci/blackbird/issues
+  - https://github.com/sidalit/blackbird-snap/issues
+contact: https://github.com/sidalit/blackbird-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  blackbird:
+    command: bin/blackbird-launch
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+    plugs:
+      - home
+      - network
+
+parts:
+  blackbird:
+    plugin: python
+    source: https://github.com/antoniaci/blackbird.git
+    source-commit: 471ef970b4cd45378de1270c1b2b06687aa158b7
+    source-depth: 1
+    python-requirements:
+      - requirements.txt
+    build-packages:
+      - patch
+      - python3-venv
+    override-pull: |
+      craftctl default
+      patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/snap-writable-paths.patch"
+    override-build: |
+      craftctl default
+      app_dir="$CRAFT_PART_INSTALL/share/blackbird"
+      install -Dm644 blackbird.py "$app_dir/blackbird.py"
+      cp -r src data assets "$app_dir/"
+      sed -n '/^API_URL=/p' .env > "$app_dir/.env"
+      install -Dm755 "$CRAFT_PROJECT_DIR/snap/local/blackbird-launch" "$CRAFT_PART_INSTALL/bin/blackbird-launch"
+      install -Dm644 .github/LICENSE "$CRAFT_PART_INSTALL/share/doc/blackbird/LICENSE.github"
+      install -Dm644 docs/LICENSE "$CRAFT_PART_INSTALL/share/doc/blackbird/LICENSE.docs"

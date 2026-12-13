@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+umask 077
+exec "$SNAP/bin/python3" "$SNAP/share/blackbird/blackbird.py" "$@"

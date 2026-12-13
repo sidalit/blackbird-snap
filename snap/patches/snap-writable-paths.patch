@@ -1,0 +1,118 @@
+diff --git a/blackbird.py b/blackbird.py
+index b542c9e..8d85ced 100644
+--- a/blackbird.py
++++ b/blackbird.py
+@@ -24,12 +24,13 @@ from modules.utils.file_operations import isFile, getLinesFromFile
+ from modules.utils.permute import Permute
+ from dotenv import load_dotenv
+
+-load_dotenv()
++load_dotenv(os.path.join(config.STATE_DIRECTORY, ".env"))
++load_dotenv(os.path.join(config.PROJECT_DIRECTORY, ".env"))
+
+
+ def initiate():
+-    if not os.path.exists("logs/"):
+-        os.makedirs("logs/")
++    os.makedirs(config.LOG_DIRECTORY, exist_ok=True)
++    os.makedirs(os.path.dirname(config.USERNAME_LIST_PATH), exist_ok=True)
+     logging.basicConfig(
+         filename=config.LOG_PATH,
+         level=logging.DEBUG,
+@@ -170,7 +171,7 @@ def initiate():
+     config.currentUser = None
+     config.currentEmail = None
+
+-    lines = getLinesFromFile("assets/text/splash.txt")
++    lines = getLinesFromFile(os.path.join(config.ASSETS_DIRECTORY, "text", "splash.txt"))
+     config.splash_line = random.choice(lines) if lines else ""
+
+
+diff --git a/src/config.py b/src/config.py
+index 88b069e..e71dee0 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -1,5 +1,11 @@
+ import os
+
++PROJECT_DIRECTORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++STATE_DIRECTORY = os.environ.get("SNAP_USER_COMMON", os.getcwd())
++RESULTS_DIRECTORY = os.path.join(
++    os.environ.get("SNAP_USER_COMMON", PROJECT_DIRECTORY), "results"
++)
++
+ # List directory
+ LIST_DIRECTORY = "data"
+
+@@ -8,23 +14,23 @@ USERNAME_LIST_URL = (
+     "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
+ )
+ USERNAME_LIST_FILENAME = "wmn-data.json"
+-USERNAME_LIST_PATH = os.path.join(os.getcwd(), LIST_DIRECTORY, USERNAME_LIST_FILENAME)
++USERNAME_LIST_PATH = os.path.join(STATE_DIRECTORY, LIST_DIRECTORY, USERNAME_LIST_FILENAME)
+ USERNAME_METADATA_LIST_FILENAME = "wmn-metadata.json"
+ USERNAME_METADATA_LIST_PATH = os.path.join(
+-    os.getcwd(), LIST_DIRECTORY, USERNAME_METADATA_LIST_FILENAME
++    PROJECT_DIRECTORY, LIST_DIRECTORY, USERNAME_METADATA_LIST_FILENAME
+ )
+
+ # Email List
+ EMAIL_LIST_FILENAME = "email-data.json"
+-EMAIL_LIST_PATH = os.path.join(os.getcwd(), LIST_DIRECTORY, EMAIL_LIST_FILENAME)
++EMAIL_LIST_PATH = os.path.join(PROJECT_DIRECTORY, LIST_DIRECTORY, EMAIL_LIST_FILENAME)
+
+ # Logs
+-LOG_DIRECTORY = "logs"
++LOG_DIRECTORY = os.path.join(STATE_DIRECTORY, "logs")
+ LOG_FILENAME = "blackbird.log"
+-LOG_PATH = os.path.join(os.getcwd(), LOG_DIRECTORY, LOG_FILENAME)
++LOG_PATH = os.path.join(LOG_DIRECTORY, LOG_FILENAME)
+
+ # Assets
+-ASSETS_DIRECTORY = "assets"
++ASSETS_DIRECTORY = os.path.join(PROJECT_DIRECTORY, "assets")
+ FONTS_DIRECTORY = "fonts"
+ IMAGES_DIRECTORY = "img"
+
+@@ -36,4 +42,4 @@ FONT_NAME_REGULAR = "Montserrat"
+ FONT_NAME_BOLD = "Montserrat-Bold"
+
+ aiModel = None
+-ai_analysis = None
+\ No newline at end of file
++ai_analysis = None
+diff --git a/src/modules/ai/key_manager.py b/src/modules/ai/key_manager.py
+index 19387d7..ac6ca00 100644
+--- a/src/modules/ai/key_manager.py
++++ b/src/modules/ai/key_manager.py
+@@ -7,7 +7,7 @@ from utils.http_client import do_sync_request
+ import sys
+
+ PROJECT_ROOT = Path(__file__).resolve().parents[3]
+-KEY_PATH = PROJECT_ROOT / ".ai_key.json"
++KEY_PATH = Path(os.environ.get("SNAP_USER_COMMON", PROJECT_ROOT)) / ".ai_key.json"
+
+ def fetch_api_key_from_server(config):
+     try:
+@@ -68,4 +68,4 @@ def load_api_key_from_file(config):
+     except Exception as e:
+         config.console.print(f":x: Error loading API Key {KEY_PATH}")
+         logError(e, "Error loading API Key from file", None)
+-        return None
+\ No newline at end of file
++        return None
+diff --git a/src/modules/export/file_operations.py b/src/modules/export/file_operations.py
+index 283362d..816aec1 100644
+--- a/src/modules/export/file_operations.py
++++ b/src/modules/export/file_operations.py
+@@ -7,9 +7,7 @@ import os
+ def createSaveDirectory(config):
+     folderName = generateName(config)
+
+-    strPath = os.path.join(
+-        os.path.dirname(__file__), "..", "..", "..", "results", Path(folderName)
+-    )
++    strPath = os.path.join(config.RESULTS_DIRECTORY, folderName)
+     config.saveDirectory = strPath
+     path = Path(strPath)
+     if not path.exists():
