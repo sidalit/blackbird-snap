@@ -51,6 +51,12 @@ parts:
       patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/snap-writable-paths.patch"
     override-build: |
       craftctl default
+      site_packages=$(echo "$CRAFT_PART_INSTALL"/lib/python3.*/site-packages)
+      rm -rf "$site_packages"/pip "$site_packages"/pip-*.dist-info \
+        "$site_packages"/setuptools "$site_packages"/setuptools-*.dist-info \
+        "$site_packages"/_distutils_hack "$site_packages"/distutils-precedence.pth \
+        "$site_packages"/wheel "$site_packages"/wheel-*.dist-info
+      rm -f "$CRAFT_PART_INSTALL"/bin/pip* "$CRAFT_PART_INSTALL"/bin/wheel
       app_dir="$CRAFT_PART_INSTALL/share/blackbird"
       install -Dm644 blackbird.py "$app_dir/blackbird.py"
       cp -r src data assets "$app_dir/"
