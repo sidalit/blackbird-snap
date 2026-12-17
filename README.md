@@ -52,8 +52,8 @@ snapcraft pack
 
 ## Support
 
-- [Snap packaging issues](https://github.com/sidalit/blackbird-snap/issues)
-- [Upstream issues](https://github.com/antoniaci/blackbird/issues)
+- **Installation or snap issues:** [open a packaging issue](https://github.com/sidalit/blackbird-snap/issues).
+- **Application bugs:** [report them upstream](https://github.com/antoniaci/blackbird/issues).
 
 ## License
 
