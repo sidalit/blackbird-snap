@@ -5,12 +5,22 @@ title: Blackbird
 icon: snap/gui/blackbird.png
 summary: Find public accounts by username or email
 description: |
-  Blackbird is a command-line tool for searching supported sites for
-  public accounts associated with a username or email address. It uses
-  the WhatsMyName site catalog and can save results as CSV, JSON or PDF.
+  Blackbird searches supported sites for public accounts associated with a
+  username or email address. It uses the WhatsMyName site catalog and can
+  save results as CSV, JSON or PDF.
 
-  Reports, logs and the downloaded site catalog are stored in
-  ~/snap/blackbird/common.
+  **Getting started**
+
+  Search from a terminal. The first username search downloads the site
+  catalog:
+
+     blackbird --username johndoe
+     blackbird --email johndoe@example.com --pdf
+
+  **Access**
+
+  Blackbird can read lists of usernames and emails from files in your home
+  directory. Reports are saved in ~/snap/blackbird/common/results.
 grade: devel
 confinement: strict
 website: https://p1ngul1n0.gitbook.io/blackbird/
